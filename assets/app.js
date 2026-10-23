@@ -338,6 +338,40 @@
        - sinon le niveau ouvert : montant, part et définition, sans cellule,
          puisqu'on n'a pas désigné de chiffre précis.
      Rien à la racine. */
+  /* Répartition d'une grande fonction par nature de dépense (salaires, achats,
+     investissement…), pour l'année affichée. L'Insee ne la publie que pour les
+     dix fonctions, pas pour leurs sous-catégories. */
+  const NATURES = {
+    D1: 'Rémunération des personnels',
+    P2: 'Achats de biens et services',
+    P5L: 'Investissement',
+    D62: 'Prestations sociales en espèces',
+    D632: 'Prestations sociales en nature',
+    D3: 'Subventions',
+    D4: 'Intérêts',
+    D7: 'Autres transferts courants',
+    D9: 'Transferts en capital',
+    OED: 'Impôts payés',
+  };
+
+  function repartition(code) {
+    if (!DATA.natures || !code || code.length !== 4) return '';
+    const total = val(code);
+    if (!(total > 0)) return '';
+    const lignes = Object.entries(DATA.natures)
+      .map(([k, n]) => ({ nom: NATURES[k] || n.label, v: (n.v[code] || [])[yi] ?? 0 }))
+      .filter((l) => Math.abs(l.v) >= 0.05)
+      .sort((a, b) => b.v - a.v);
+    if (!lignes.length) return '';
+    const corps = lignes.map((l) =>
+      `<tr><th scope="row">${l.nom}</th><td>${md(l.v)}</td><td>${pct((l.v / total) * 100)}</td></tr>`).join('');
+    return `<details class="def"><summary>Comment se répartit cette dépense&nbsp;?</summary>` +
+      `<table class="natures"><tbody>${corps}</tbody></table>` +
+      `<p class="src">La construction et la rénovation figurent dans l'investissement ; ` +
+      `l'entretien et l'énergie dans les achats de biens et services. Source&nbsp;: Insee, ` +
+      `<a href="${DATA.source.url}">tableau 3.301</a>, blocs par opération comptable.</p></details>`;
+  }
+
   function drawCellule() {
     const el = $('#cellule');
     const node = last(stack);
@@ -364,7 +398,7 @@
       `<span class="emo">${emo(code)}</span>` +
       `<b>${p.label}</b> — ${md(montant)} en ${year()}, soit ` +
       `<b>${pct(partTotale)}</b> de la dépense publique totale` +
-      ou + definition(code);
+      ou + definition(code) + repartition(code);
     el.appendChild(blocComparaison({
       code, cible: comparer, entrees: entreesComparaison(),
       valeur: (c) => DATA.apu[c].v[yi] ?? 0, annee: year(),

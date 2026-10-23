@@ -114,7 +114,9 @@ def main() -> None:
         _, block = read(paths["3301"], "T_3301", want=sto)
         natures[sto] = {
             "label": label,
-            "v": {k: v["v"][-1] for k, v in block.items() if len(k) == 4 or k == "_Z"},
+            # Série complète, pas seulement la dernière année : la page affiche
+            # la répartition de l'année choisie avec le curseur.
+            "v": {k: v["v"] for k, v in block.items() if len(k) == 4 or k == "_Z"},
         }
 
     secteurs = {}
@@ -158,6 +160,20 @@ def main() -> None:
     print(f"  controle : somme des 10 fonctions = {somme:.1f} Md EUR")
     if abs(total - somme) > 0.15:
         sys.exit("ECHEC : la somme des fonctions ne retombe pas sur le total")
+
+    # Contrôle des natures : pour chaque fonction et chaque année, la somme des
+    # opérations comptables doit redonner la dépense de la fonction.
+    ecart_max = 0.0
+    for code in [k for k in apu if len(k) == 4] + ["_Z"]:
+        for i in range(len(years)):
+            attendu = apu[code]["v"][i]
+            if attendu is None:
+                continue
+            s_nat = sum((n["v"].get(code) or [None] * len(years))[i] or 0 for n in natures.values())
+            ecart_max = max(ecart_max, abs(s_nat - attendu))
+    print(f"  controle : natures vs total par fonction, ecart max {ecart_max:.2f} Md EUR")
+    if ecart_max > 0.5:
+        sys.exit("ECHEC : la somme des natures ne retombe pas sur le total d'une fonction")
     print(f"  ecrit {OUT.relative_to(ROOT)}")
 
 

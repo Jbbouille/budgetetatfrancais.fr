@@ -258,6 +258,13 @@ h1 { font-size: clamp(1.875rem, 5.5vw, 3rem); max-width: 18ch; }
   color: var(--ink); font-size: 1.0625rem; }
 .texte .retour { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule-2); }
 
+/* Répartition par nature de dépense, dans le dépliant de l'encart. */
+.natures { border-collapse: collapse; margin-top: .5rem; font-variant-numeric: tabular-nums; }
+.natures th, .natures td { padding: .2rem .9rem .2rem 0; border-bottom: 1px solid var(--rule-2); }
+.natures th { text-align: left; font-weight: 400; color: var(--ink-2); }
+.natures td { text-align: right; color: var(--ink); white-space: nowrap; }
+.natures td:last-child { color: var(--ink-3); }
+
 /* Comparaison entre deux catégories, dans l'encart du bas. */
 .comparer { margin-top: .8rem; padding-top: .7rem; border-top: 1px solid var(--rule-2); }
 .comparer-bouton, .comparer-fermer {

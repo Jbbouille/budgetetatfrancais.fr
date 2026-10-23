@@ -349,7 +349,9 @@
     const partTotale = (montant / val('_Z')) * 100;
 
     let ou = '';
-    if (cellule && p.r != null) {
+    // La provenance est donnée pour tout poste lu dans le fichier, qu'il soit
+    // sélectionné ou ouvert : une catégorie a sa propre ligne, son total.
+    if (p.r != null) {
       const s = DATA.source;
       const ref = s.colonnes[yi] + p.r;
       ou = `<span class="ou"><a href="${s.url}">${s.fichier}</a> · feuille ` +

@@ -275,8 +275,7 @@
   function drawCellule() {
     const el = $('#cellule');
     // Comme sur la page des dépenses : le poste sélectionné, sinon le niveau
-    // ouvert. La provenance (cellule Excel ou soustraction) n'est donnée que
-    // pour un poste sélectionné.
+    // ouvert, avec dans les deux cas sa provenance (cellule Excel ou soustraction).
     const node = last(stack);
     const code = cellule || (node && node.kind === 'fn' ? node.code : null);
     const p = code && P(code);
@@ -285,13 +284,13 @@
     const part = (montant / DATA.total.v[yi]) * 100;
     let ou = '';
 
-    if (cellule && p.calcule) {
+    if (p.calcule) {
       ou = `<span class="ou">Ce montant n'est lu dans aucun fichier&nbsp;: c'est une ` +
         `soustraction — <code>${nf(DATA.total.v[yi])}</code> de dépenses moins ` +
         `<code>${nf(DATA.recettes[yi])}</code> de recettes = ` +
         `<code>${nf(montant)}</code> Md€ à emprunter.</span>`;
-    } else if (cellule) {
-      const s = DATA.sources[DATA.source_de[cellule]];
+    } else if (p.r != null) {
+      const s = DATA.sources[DATA.source_de[code]];
       const col = s.colonnes[yi - (s.decalage || 0)];
       ou = `<span class="ou"><a href="${s.url}">${s.fichier}</a> · feuille ` +
         `<code>${s.feuille}</code> · ligne <code>${p.r}</code> · colonne ` +

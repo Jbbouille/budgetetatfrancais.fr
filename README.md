@@ -7,7 +7,7 @@ affichées en lecture seule sous forme de feuilles de calcul.
 ## Ce que le site montre
 
 - **Le camembert** : la dépense publique ventilée selon la nomenclature COFOG,
-  **année par année de 1995 à 2024** (curseur au-dessus du graphique). Chaque
+  **année par année de 1995 à 2025** (curseur au-dessus du graphique). Chaque
   part s'ouvre pour révéler son détail (« Protection sociale » → vieillesse,
   maladie, famille, chômage…). Au-delà de six parts, le reste est replié dans
   « Autres », lui-même cliquable.
@@ -34,30 +34,32 @@ affichées en lecture seule sous forme de feuilles de calcul.
   fonction parente, sauf exceptions listées dans `EMOJI` (app.js).
 - **La cellule d'origine** : cliquer sur un poste qui n'a plus de sous-niveau
   affiche d'où sort le chiffre dans le classeur Insee — fichier, feuille,
-  ligne, colonne et référence de cellule (par exemple `AH78` pour la
-  vieillesse en 2024). Les coordonnées sont relevées par `build_data.py` au
+  ligne, colonne et référence de cellule (par exemple `AI78` pour la
+  vieillesse en 2025). Les coordonnées sont relevées par `build_data.py` au
   moment de la lecture du .xlsx, jamais saisies.
 
 ## Périmètre — à ne pas confondre avec « le budget de l'État »
 
-Le total affiché (1 671,8 Md€ en 2024) couvre **l'ensemble des administrations
+Le total affiché (1 714,1 Md€ en 2025) couvre **l'ensemble des administrations
 publiques** au sens de la comptabilité nationale : l'État et ses opérateurs, la
 Sécurité sociale et les collectivités locales. C'est bien plus large que le
 budget général de l'État voté au Parlement (~500 Md€), qui ignore la Sécurité
 sociale et les collectivités.
 
-## Deux millésimes, et pourquoi
+## Deux publications, un seul millésime
 
-L'Insee publie les grands agrégats et la ventilation par fonction à des rythmes
+L'Insee publie les recettes et la ventilation par fonction à des rythmes
 différents :
 
 | Donnée | Année | Publication |
 |---|---|---|
-| Dépense totale, déficit, dette | 2025 | mai 2026 |
-| Ventilation par fonction (COFOG) | 2024 | 2026 |
-| Ventilation par fonction | 2025 | annoncée pour décembre 2026 |
+| Recettes, dépense totale, déficit | 2025 | mai 2026 (page 8988845) |
+| Ventilation des dépenses par fonction (COFOG) | 2025 | 3 décembre 2026 (page 8988847) |
 
-Le camembert porte donc sur 1995-2024.
+Les deux pages du site doivent porter sur la **même année** : la part « emprunt »
+des recettes est calculée pour que les deux camemberts aient le même total. On
+ne change donc de millésime qu'une fois la ventilation par fonction publiée,
+pour les deux pages en même temps. Le site porte sur 1995-2025.
 
 ## Structure
 
@@ -145,12 +147,15 @@ nouveau millésime, qui vit à une autre adresse — voir la section suivante.
 
 1. Repérer la nouvelle page Insee « Dépenses des administrations publiques
    ventilées par fonction en AAAA ».
-2. Changer `BASE` dans `scripts/build_data.py` vers le nouvel identifiant de page.
-   Attention : la casse des noms de fichiers varie d'un millésime à l'autre
-   (`T_3301.xlsx` en 2024, `t_3301.xlsx` en 2023).
-3. Relancer `build_data.py`, puis mettre à jour `data/meta.json` (bloc `macro`,
-   `ratios`, et une entrée `cnAAAA` dans `sources`).
-4. Relancer `check_links.py`.
+2. Changer `PAGE_ID` (et si besoin `SUFFIXE`) dans `scripts/build_data.py`, et
+   de même dans `scripts/build_recettes.py` avec la page « Dépenses et recettes
+   des administrations publiques en AAAA ». Attention, le nom des fichiers varie
+   d'un millésime à l'autre : `t_3301.xlsx` en 2023, `T_3301.xlsx` en 2024,
+   `T_3301_fr.xlsx` en 2025.
+3. Relancer `build_data.py` et `build_recettes.py`, puis `build_images.py`.
+4. Mettre à jour les liens de source et les « 1995 à AAAA » des pages, les
+   chiffres de repli de `debat.html`, et une entrée dans `data/meta.json`.
+5. Incrémenter le `?v=` des assets, puis relancer `check_links.py`.
 
 ## Images de partage et icônes
 

@@ -34,12 +34,16 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
 OUT = ROOT / "data" / "recettes.json"
 
-PAGE = "https://www.insee.fr/fr/statistiques/8574705"
-BASE = "https://www.insee.fr/fr/statistiques/fichier/8574705"
+# Page Insee « Depenses et recettes des administrations publiques en 2025 ».
+# Pour le millesime suivant : changer PAGE_ID et, si besoin, SUFFIXE.
+PAGE_ID = "8988845"
+SUFFIXE = "_fr"
+PAGE = f"https://www.insee.fr/fr/statistiques/{PAGE_ID}"
+BASE = f"https://www.insee.fr/fr/statistiques/fichier/{PAGE_ID}"
 
 # Libelles reperes dans chaque tableau. On cherche par texte et non par numero
 # de ligne : l'Insee insere des lignes d'une campagne a l'autre.
-T1, T17 = ("t_3201.xlsx", "t_3201"), ("t_3217.xlsx", "T_3217")
+T1, T17 = (f"t_3201{SUFFIXE}.xlsx", "t_3201"), (f"t_3217{SUFFIXE}.xlsx", "T_3217")
 
 REPERES_3201 = {
     "cotisations": "Cotisations sociales nettes (D61)",
@@ -230,11 +234,11 @@ def main() -> None:
         "postes": postes,
         "source_de": source_de,
         "sources": {
-            "t_3201": {"fichier": "t_3201.xlsx", "feuille": "t_3201",
-                       "url": f"{BASE}/t_3201.xlsx", "page": PAGE,
+            "t_3201": {"fichier": T1[0], "feuille": T1[1],
+                       "url": f"{BASE}/{T1[0]}", "page": PAGE,
                        "colonnes": [get_column_letter(col1 + 1 + i) for i in range(n)]},
-            "t_3217": {"fichier": "t_3217.xlsx", "feuille": "T_3217",
-                       "url": f"{BASE}/t_3217.xlsx", "page": PAGE,
+            "t_3217": {"fichier": T17[0], "feuille": T17[1],
+                       "url": f"{BASE}/{T17[0]}", "page": PAGE,
                        "colonnes": [get_column_letter(col17 + 1 + i) for i in range(len(annees17))],
                        "decalage": n - len(annees17)},
         },

@@ -33,8 +33,17 @@ CACHE = ROOT / ".cache"
 OUT = ROOT / "data" / "cofog.json"
 
 # Page Insee : "Depenses des administrations publiques ventilees par fonction
-# en 2024" -- https://www.insee.fr/fr/statistiques/8574707
-BASE = "https://www.insee.fr/fr/statistiques/fichier/8574707"
+# en 2025" -- https://www.insee.fr/fr/statistiques/8988847
+# Pour passer au millesime suivant : changer PAGE_ID et, si besoin, SUFFIXE
+# (les fichiers 2025 sont nommes T_3301_fr.xlsx, ceux de 2024 T_3301.xlsx).
+PAGE_ID = "8988847"
+SUFFIXE = "_fr"
+PAGE = f"https://www.insee.fr/fr/statistiques/{PAGE_ID}"
+BASE = f"https://www.insee.fr/fr/statistiques/fichier/{PAGE_ID}"
+
+
+def fichier(table: str) -> str:
+    return f"T_{table}{SUFFIXE}.xlsx"
 
 TABLES = {
     "3301": "apu",     # S13   -- ensemble des administrations publiques
@@ -60,9 +69,9 @@ NATURES = {
 
 def download(table: str) -> Path:
     CACHE.mkdir(exist_ok=True)
-    path = CACHE / f"T_{table}.xlsx"
+    path = CACHE / fichier(table)
     if not path.exists():
-        url = f"{BASE}/T_{table}.xlsx"
+        url = f"{BASE}/{fichier(table)}"
         print(f"  telechargement {url}")
         r = requests.get(url, timeout=120)
         r.raise_for_status()
@@ -137,10 +146,10 @@ def main() -> None:
         "millesime": years[-1],
         "years": years,
         "source": {
-            "fichier": "T_3301.xlsx",
+            "fichier": fichier("3301"),
             "feuille": "T_3301",
-            "url": f"{BASE}/T_3301.xlsx",
-            "page": "https://www.insee.fr/fr/statistiques/8574707",
+            "url": f"{BASE}/{fichier('3301')}",
+            "page": PAGE,
             "colonnes": colonnes,
         },
         "apu": apu,
